@@ -1,0 +1,39 @@
+{
+  "keywords": [
+    {"lexeme": "IF", "code": 101},
+    {"lexeme": "THEN", "code": 102},
+    {"lexeme": "ELSE", "code": 103},
+    {"lexeme": "END", "code": 104}
+  ],
+  "operators": [
+    {"lexeme": ":=", "code": 401},
+    {"lexeme": "+", "code": 402},
+    {"lexeme": "-", "code": 403},
+    {"lexeme": "*", "code": 404},
+    {"lexeme": "/", "code": 405},
+    {"lexeme": "==", "code": 406},
+    {"lexeme": "!=", "code": 407},
+    {"lexeme": "<", "code": 408},
+    {"lexeme": "<=", "code": 409},
+    {"lexeme": ">", "code": 410},
+    {"lexeme": ">=", "code": 411}
+  ],
+  "delimiters": [
+    {"lexeme": "(", "code": 501},
+    {"lexeme": ")", "code": 502},
+    {"lexeme": ";", "code": 503},
+    {"lexeme": ",", "code": 504},
+    {"lexeme": "#", "code": 505}
+  ],
+  "dynamic_tokens": {
+    "identifier": {"code": 201},
+    "constant": {"code": 301}
+  },
+  "comments": {
+    "line": ["//"],
+    "block": [
+      {"start": "/*", "end": "*/"}
+    ]
+  }
+}
+

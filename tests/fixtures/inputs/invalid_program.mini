@@ -1,0 +1,7 @@
+IF 12abc >= 10 THEN
+    value := count @ 3;
+    other : 9;
+    wrong ! 1;
+END
+#
+
