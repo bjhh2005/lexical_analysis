@@ -1,0 +1,8 @@
+/* Mini valid program */
+IF total >= 10 THEN
+    result := total + 25;
+ELSE
+    result := (total - 3) * 2;
+END
+#
+

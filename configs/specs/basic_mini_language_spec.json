@@ -1,10 +1,13 @@
 {
+  "name": "basic-mini-language",
+  "description": "Basic Mini language for assignment, arithmetic expressions, and IF statements.",
   "keywords": [
     {"lexeme": "IF", "code": 101},
     {"lexeme": "THEN", "code": 102},
     {"lexeme": "ELSE", "code": 103},
     {"lexeme": "END", "code": 104}
   ],
+  "boolean_literals": [],
   "operators": [
     {"lexeme": ":=", "code": 401},
     {"lexeme": "+", "code": 402},
@@ -26,13 +29,14 @@
     {"lexeme": "#", "code": 505}
   ],
   "dynamic_tokens": {
-    "identifier": {"code": 201},
-    "constant": {"code": 301}
+    "identifier": {"code": 201, "table": "identifiers"},
+    "integer_constant": {"code": 301, "table": "numeric_constants"},
+    "float_constant": {"code": 302, "table": "numeric_constants"}
   },
   "comments": {
     "line": ["//"],
     "block": [
-      {"start": "/*", "end": "*/"}
+      {"start": "/*", "end": "*/", "nestable": false}
     ]
   }
 }

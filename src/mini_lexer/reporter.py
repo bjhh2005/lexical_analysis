@@ -30,10 +30,12 @@ class ResultReporter:
 
     @staticmethod
     def _render_tokens(tokens: list[Token]) -> str:
-        lines = ["index\tlexeme\tfamily\t(category_code, attribute)"]
+        lines = ["index\tlexeme\tfamily\ttoken_type\ttable\t(category_code, attribute)\tposition"]
         for index, token in enumerate(tokens):
             lines.append(
-                f"{index}\t{token.lexeme}\t{token.family.value}\t({token.category_code}, {token.attribute_value})"
+                f"{index}\t{token.lexeme}\t{token.family.value}\t{token.token_type}\t"
+                f"{token.table_name}\t({token.category_code}, {token.attribute_value})\t"
+                f"{token.position.display()}"
             )
         return "\n".join(lines) + "\n"
 
@@ -41,7 +43,9 @@ class ResultReporter:
     def _render_errors(result: AnalysisResult) -> str:
         if not result.errors:
             return "No lexical errors.\n"
-        return "\n".join(error.render() for error in result.errors) + "\n"
+        rendered_errors = [error.render(result.source_text) for error in result.errors]
+        rendered_errors.append(f"Total lexical errors: {len(result.errors)}")
+        return "\n\n".join(rendered_errors) + "\n"
 
     @staticmethod
     def _render_table(name: str, entries: list[SymbolEntry]) -> str:
@@ -49,4 +53,3 @@ class ResultReporter:
         for entry in entries:
             lines.append(f"{entry.index}\t{entry.lexeme}\t{entry.category_code}")
         return "\n".join(lines) + "\n"
-

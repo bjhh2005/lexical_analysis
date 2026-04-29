@@ -7,6 +7,17 @@ name = "mini-lexer"
 version = "0.1.0"
 description = "Mini language lexical analyzer for compiler homework"
 requires-python = ">=3.12"
+readme = "README.md"
+
+[project.scripts]
+mini-lexer = "mini_lexer.app:run_cli"
+mini-lexer-dot = "mini_lexer.generate_dot:run_dot_cli"
+mini-lexer-bench = "mini_lexer.benchmark:run_benchmark_cli"
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8",
+]
 
 [tool.setuptools]
 package-dir = {"" = "src"}
@@ -14,3 +25,5 @@ package-dir = {"" = "src"}
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.pytest.ini_options]
+testpaths = ["tests"]

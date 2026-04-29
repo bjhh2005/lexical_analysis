@@ -1,0 +1,28 @@
+PROGRAM Demo;
+VAR INT total, index, buffer[10], hexValue, octValue;
+VAR BOOL ready;
+BEGIN
+    READ(total, index);
+    ready := true;
+    total := 3.14e-2;
+    hexValue := 0x1A;
+    octValue := 0o77;
+    WRITE("value:\n", 'A', hexValue);
+    /* outer comment
+       /* nested comment */
+    */
+    WHILE index < 10 DO
+    BEGIN
+        IF NOT ready OR total % 2 == 0 THEN
+            buffer[index] += total;
+        ELSE
+            buffer[index] := total + index * 3;
+        END
+        index := index + 1;
+    END
+    REPEAT
+        total -= 1;
+    UNTIL total <= 0;
+END
+#
+

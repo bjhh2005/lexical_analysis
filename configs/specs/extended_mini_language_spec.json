@@ -1,0 +1,78 @@
+{
+  "name": "extended-mini-language",
+  "description": "Extended Mini language with loops, functions, multiple literal forms, and richer operators.",
+  "keywords": [
+    {"lexeme": "IF", "code": 101},
+    {"lexeme": "THEN", "code": 102},
+    {"lexeme": "ELSE", "code": 103},
+    {"lexeme": "END", "code": 104},
+    {"lexeme": "PROGRAM", "code": 105},
+    {"lexeme": "VAR", "code": 106},
+    {"lexeme": "BEGIN", "code": 107},
+    {"lexeme": "WHILE", "code": 108},
+    {"lexeme": "DO", "code": 109},
+    {"lexeme": "REPEAT", "code": 110},
+    {"lexeme": "UNTIL", "code": 111},
+    {"lexeme": "READ", "code": 112},
+    {"lexeme": "WRITE", "code": 113},
+    {"lexeme": "INT", "code": 114},
+    {"lexeme": "BOOL", "code": 115},
+    {"lexeme": "AND", "code": 118},
+    {"lexeme": "OR", "code": 119},
+    {"lexeme": "NOT", "code": 120},
+    {"lexeme": "FOR", "code": 121},
+    {"lexeme": "TO", "code": 122},
+    {"lexeme": "STEP", "code": 123},
+    {"lexeme": "FUNC", "code": 124},
+    {"lexeme": "RETURN", "code": 125},
+    {"lexeme": "BREAK", "code": 126},
+    {"lexeme": "CONTINUE", "code": 127}
+  ],
+  "boolean_literals": [
+    {"lexeme": "true", "code": 307, "table": "boolean_constants"},
+    {"lexeme": "false", "code": 307, "table": "boolean_constants"}
+  ],
+  "operators": [
+    {"lexeme": ":=", "code": 401},
+    {"lexeme": "+=", "code": 412},
+    {"lexeme": "-=", "code": 413},
+    {"lexeme": "*=", "code": 414},
+    {"lexeme": "/=", "code": 415},
+    {"lexeme": "+", "code": 402},
+    {"lexeme": "-", "code": 403},
+    {"lexeme": "*", "code": 404},
+    {"lexeme": "/", "code": 405},
+    {"lexeme": "%", "code": 416},
+    {"lexeme": "==", "code": 406},
+    {"lexeme": "!=", "code": 407},
+    {"lexeme": "<", "code": 408},
+    {"lexeme": "<=", "code": 409},
+    {"lexeme": ">", "code": 410},
+    {"lexeme": ">=", "code": 411}
+  ],
+  "delimiters": [
+    {"lexeme": "(", "code": 501},
+    {"lexeme": ")", "code": 502},
+    {"lexeme": ";", "code": 503},
+    {"lexeme": ",", "code": 504},
+    {"lexeme": "#", "code": 505},
+    {"lexeme": "[", "code": 506},
+    {"lexeme": "]", "code": 507}
+  ],
+  "dynamic_tokens": {
+    "identifier": {"code": 201, "table": "identifiers"},
+    "integer_constant": {"code": 301, "table": "numeric_constants"},
+    "float_constant": {"code": 302, "table": "numeric_constants"},
+    "hex_constant": {"code": 303, "table": "numeric_constants"},
+    "octal_constant": {"code": 304, "table": "numeric_constants"},
+    "string_constant": {"code": 305, "table": "string_constants"},
+    "character_constant": {"code": 306, "table": "character_constants"}
+  },
+  "comments": {
+    "line": ["//"],
+    "block": [
+      {"start": "/*", "end": "*/", "nestable": true}
+    ]
+  }
+}
+

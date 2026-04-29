@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from .models import LexicalError, PreprocessedSource, SourcePosition
-from .spec_loader import LanguageSpec
+from .spec_loader import BlockCommentStyle, LanguageSpec
 
 
 class SourcePreprocessor:
@@ -23,6 +23,11 @@ class SourcePreprocessor:
         while index < len(source):
             current_position = SourcePosition(line=line, column=column, offset=offset)
 
+            literal_state = self._copy_literal(source, index, chars, positions, line, column, offset)
+            if literal_state is not None:
+                index, line, column, offset = literal_state
+                continue
+
             if source[index] == "#":
                 self._append(chars, positions, "#", current_position)
                 terminated = True
@@ -30,27 +35,23 @@ class SourcePreprocessor:
 
             matched_comment = self._consume_line_comment(source, index)
             if matched_comment is not None:
-                index, line, column, offset = self._advance_many(
-                    source, index, matched_comment, line, column, offset
-                )
+                index, line, column, offset = self._advance_many(index, matched_comment, line, column, offset)
                 continue
 
-            matched_block = self._match_block_comment(source, index)
-            if matched_block is not None:
-                end_index = source.find(matched_block[1], index + len(matched_block[0]))
-                if end_index == -1:
-                    errors.append(
-                        LexicalError(
-                            message="Unterminated block comment",
-                            lexeme=matched_block[0],
-                            position=current_position,
-                        )
-                    )
-                    break
-                comment_text = source[index : end_index + len(matched_block[1])]
-                index, line, column, offset = self._advance_many(
-                    source, index, comment_text, line, column, offset
+            block_style = self._match_block_comment(source, index)
+            if block_style is not None:
+                consumed = self._consume_block_comment(
+                    source,
+                    index,
+                    line,
+                    column,
+                    offset,
+                    block_style,
                 )
+                if isinstance(consumed, LexicalError):
+                    errors.append(consumed)
+                    break
+                index, line, column, offset = consumed
                 continue
 
             if source[index].isspace():
@@ -74,6 +75,7 @@ class SourcePreprocessor:
             synthetic_position = SourcePosition(line=line, column=column, offset=offset)
             errors.append(
                 LexicalError(
+                    error_type="MissingEndMarker",
                     message="Missing end marker",
                     lexeme="#",
                     position=synthetic_position,
@@ -81,7 +83,50 @@ class SourcePreprocessor:
             )
             self._append(chars, positions, "#", synthetic_position)
 
-        return PreprocessedSource(text="".join(chars), positions=positions, errors=errors)
+        return PreprocessedSource(
+            text="".join(chars),
+            positions=positions,
+            original_source=source,
+            errors=errors,
+        )
+
+    def _copy_literal(
+        self,
+        source: str,
+        index: int,
+        chars: list[str],
+        positions: list[SourcePosition],
+        line: int,
+        column: int,
+        offset: int,
+    ) -> tuple[int, int, int, int] | None:
+        if source[index] not in {'"', "'"}:
+            return None
+
+        quote = source[index]
+        current_index = index
+        while current_index < len(source):
+            position = SourcePosition(line=line, column=column, offset=offset)
+            char = source[current_index]
+            self._append(chars, positions, char, position)
+            line, column, offset = self._advance_one(char, line, column, offset)
+            current_index += 1
+
+            if char == "\\" and current_index < len(source):
+                position = SourcePosition(line=line, column=column, offset=offset)
+                escaped = source[current_index]
+                self._append(chars, positions, escaped, position)
+                line, column, offset = self._advance_one(escaped, line, column, offset)
+                current_index += 1
+                continue
+
+            if char == quote and current_index > index + 1:
+                break
+
+            if char == "\n":
+                break
+
+        return current_index, line, column, offset
 
     def _consume_line_comment(self, source: str, index: int) -> str | None:
         for prefix in self._spec.line_comments:
@@ -90,11 +135,50 @@ class SourcePreprocessor:
                 return source[index:] if end_index == -1 else source[index:end_index]
         return None
 
-    def _match_block_comment(self, source: str, index: int) -> tuple[str, str] | None:
-        for start, end in self._spec.block_comments:
-            if source.startswith(start, index):
-                return start, end
+    def _match_block_comment(self, source: str, index: int) -> BlockCommentStyle | None:
+        for style in self._spec.block_comments:
+            if source.startswith(style.start, index):
+                return style
         return None
+
+    def _consume_block_comment(
+        self,
+        source: str,
+        index: int,
+        line: int,
+        column: int,
+        offset: int,
+        style: BlockCommentStyle,
+    ) -> tuple[int, int, int, int] | LexicalError:
+        start_position = SourcePosition(line=line, column=column, offset=offset)
+        depth = 1
+        index, line, column, offset = self._advance_many(index, style.start, line, column, offset)
+
+        while index < len(source):
+            if style.nestable and source.startswith(style.start, index):
+                depth += 1
+                index, line, column, offset = self._advance_many(
+                    index, style.start, line, column, offset
+                )
+                continue
+
+            if source.startswith(style.end, index):
+                depth -= 1
+                index, line, column, offset = self._advance_many(index, style.end, line, column, offset)
+                if depth == 0:
+                    return index, line, column, offset
+                continue
+
+            line, column, offset = self._advance_one(source[index], line, column, offset)
+            index += 1
+
+        return LexicalError(
+            error_type="UnterminatedBlockComment",
+            message="Unterminated block comment",
+            lexeme=style.start,
+            position=start_position,
+            length=len(style.start),
+        )
 
     @staticmethod
     def _append(
@@ -105,7 +189,6 @@ class SourcePreprocessor:
 
     @staticmethod
     def _advance_many(
-        source: str,
         index: int,
         text: str,
         line: int,
@@ -122,4 +205,3 @@ class SourcePreprocessor:
         if char == "\n":
             return line + 1, 1, offset + 1
         return line, column + 1, offset + 1
-

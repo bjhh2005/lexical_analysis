@@ -3,8 +3,11 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 .mypy_cache/
+.ruff_cache/
 .coverage
 htmlcov/
+build/
+dist/
 .venv/
 venv/
 env/
@@ -21,3 +24,7 @@ Thumbs.db
 outputs/
 reports/
 .test_output/
+
+# Local render artifacts
+*.svg
+*.png

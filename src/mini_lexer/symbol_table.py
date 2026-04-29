@@ -39,8 +39,6 @@ class SymbolTableRegistry:
                     for item in spec.static_tables["keywords"]
                 ],
             ),
-            "identifiers": SymbolTable("identifiers", []),
-            "constants": SymbolTable("constants", []),
             "operators": SymbolTable(
                 "operators",
                 [
@@ -56,16 +54,11 @@ class SymbolTableRegistry:
                 ],
             ),
         }
+        for table_name in spec.dynamic_table_names:
+            self._tables.setdefault(table_name, SymbolTable(table_name, []))
 
-    def intern_identifier(self, lexeme: str, category_code: int) -> int:
-        return self._tables["identifiers"].intern(lexeme, category_code)
-
-    def intern_constant(self, lexeme: str, category_code: int) -> int:
-        return self._tables["constants"].intern(lexeme, category_code)
-
-    def fixed_index(self, table_name: str, lexeme: str, category_code: int) -> int:
+    def intern(self, table_name: str, lexeme: str, category_code: int) -> int:
         return self._tables[table_name].intern(lexeme, category_code)
 
     def snapshot(self) -> dict[str, list[SymbolEntry]]:
         return {name: table.snapshot() for name, table in self._tables.items()}
-
